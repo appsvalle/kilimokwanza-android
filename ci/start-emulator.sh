@@ -2,9 +2,14 @@
 set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true ]] || { echo 'This startup helper is only for disposable GitHub-hosted runners.'; exit 1; }
 : "${ANDROID_HOME:?}" "${RUNNER_TEMP:?}" "${CI_AVD:?}"
+export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 test -e /dev/kvm
 sudo chmod 666 /dev/kvm
 echo no | avdmanager create avd --force --name "$CI_AVD" --package 'system-images;android-35;google_apis;x86_64' --device pixel_2
+test -f "$ANDROID_AVD_HOME/$CI_AVD.ini"
 adb start-server
 "$ANDROID_HOME/emulator/emulator" -avd "$CI_AVD" -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -feature -Vulkan -accel on > "$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
